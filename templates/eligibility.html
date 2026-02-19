@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Eligibility Check - LoanAssist</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #f39c12;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 16px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            width: 100%;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .loading {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-container {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .info-tooltip {
+            position: relative;
+            display: inline-block;
+            margin-left: 5px;
+            cursor: help;
+        }
+
+        .info-tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+
+        .info-tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">🏦 LoanAssist</a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/eligibility">Check Eligibility</a></li>
+                <li><a href="/credit-score-page">Credit Score</a></li>
+                <li><a href="/loan-calculator-page">EMI Calculator</a></li>
+                <li><a href="/loan-application">Apply Now</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Loan Eligibility Check</h1>
+            <p>Discover your borrowing capacity with our comprehensive eligibility analysis</p>
+        </div>
+
+        <form id="eligibilityForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="gender">Gender <span class="required">*</span></label>
+                    <select name="gender" id="gender" required>
+                        <option value="">Select Gender</option>
+                        <option value="0">Female</option>
+                        <option value="1">Male</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="marital_status">Marital Status <span class="required">*</span></label>
+                    <select name="marital_status" id="marital_status" required>
+                        <option value="">Select Marital Status</option>
+                        <option value="0">Married</option>
+                        <option value="1">Single</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="education">Education Level <span class="required">*</span></label>
+                    <select name="education" id="education" required>
+                        <option value="">Select Education Level</option>
+                        <option value="0">Literate</option>
+                        <option value="1">Illiterate</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="self_employed">Employment Type <span class="required">*</span></label>
+                    <select name="self_employed" id="self_employed" required>
+                        <option value="">Select Employment Type</option>
+                        <option value="0">Self-Employed</option>
+                        <option value="1">Service</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="applicant_income">
+                        Your Income (in thousands) <span class="required">*</span>
+                        <div class="info-tooltip">ℹ️
+                            <span class="tooltiptext">Enter your monthly income in thousands. For example, enter 50 for ₹50,000</span>
+                        </div>
+                    </label>
+                    <input type="number" name="applicant_income" id="applicant_income" 
+                           placeholder="e.g., 50 (for ₹50,000)" step="0.1" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="coapplicant_income">
+                        Co-applicant Income (in thousands)
+                        <div class="info-tooltip">ℹ️
+                            <span class="tooltiptext">Enter co-applicant's monthly income in thousands. Enter 0 if no co-applicant</span>
+                        </div>
+                    </label>
+                    <input type="number" name="coapplicant_income" id="coapplicant_income" 
+                           placeholder="e.g., 30 (for ₹30,000)" step="0.1" min="0" value="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="loan_amount">
+                        Desired Loan Amount (₹) <span class="required">*</span>
+                        <div class="info-tooltip">ℹ️
+                            <span class="tooltiptext">Enter the loan amount you're considering</span>
+                        </div>
+                    </label>
+                    <input type="number" name="loan_amount" id="loan_amount" 
+                           placeholder="e.g., 500000" min="1000" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="loan_period">
+                        Loan Period (years) <span class="required">*</span>
+                        <div class="info-tooltip">ℹ️
+                            <span class="tooltiptext">Number of years to repay the loan</span>
+                        </div>
+                    </label>
+                    <input type="number" name="loan_period" id="loan_period" 
+                           placeholder="e.g., 10" min="1" max="30" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="credit_history">Credit History <span class="required">*</span></label>
+                    <select name="credit_history" id="credit_history" required>
+                        <option value="">Select Credit History</option>
+                        <option value="0">Good</option>
+                        <option value="1">Bad</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                🔍 Check My Eligibility
+            </button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <span>Analyzing your financial profile...</span>
+        </div>
+
+        <div class="result-container" id="resultContainer">
+            <!-- Results will be displayed here -->
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('eligibilityForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        const resultContainer = document.getElementById('resultContainer');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Show loading state
+            submitBtn.disabled = true;
+            loading.style.display = 'flex';
+            resultContainer.style.display = 'none';
+
+            // Prepare form data
+            const formData = new FormData(form);
+            const data = {};
+            formData.forEach((value, key) => {
+                data[key] = value;
+            });
+
+            try {
+                const response = await fetch('/eligibility-check', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                displayResult(result);
+
+            } catch (error) {
+                displayResult({
+                    success: false,
+                    error: 'Network error. Please try again.'
+                });
+            } finally {
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        });
+
+        function displayResult(result) {
+            if (!result.success) {
+                resultContainer.innerHTML = `
+                    <div style="background: #fee; border: 1px solid #fcc; padding: 20px; border-radius: 10px; color: #c33;">
+                        <h3>❌ Error</h3>
+                        <p>${result.error}</p>
+                    </div>
+                `;
+            } else {
+                const eligibility = result.eligibility;
+                const creditScore = eligibility.credit_score_data;
+                
+                resultContainer.innerHTML = `
+                    <div style="background: linear-gradient(135deg, #2ecc71, #27ae60); color: white; padding: 30px; border-radius: 15px; margin-bottom: 20px;">
+                        <h2>🎉 Eligibility Analysis Complete</h2>
+                        <p style="font-size: 18px; margin: 10px 0;">You are eligible for a loan! Here's your detailed analysis:</p>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 20px 0;">
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #2ecc71;">
+                            <h4 style="color: #2c3e50; margin-bottom: 10px;">💰 Maximum Eligible Amount</h4>
+                            <p style="font-size: 24px; font-weight: bold; color: #2ecc71;">₹${eligibility.max_eligible_amount.toLocaleString()}</p>
+                        </div>
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #3498db;">
+                            <h4 style="color: #2c3e50; margin-bottom: 10px;">🎯 Recommended Amount</h4>
+                            <p style="font-size: 24px; font-weight: bold; color: #3498db;">₹${eligibility.recommended_amount.toLocaleString()}</p>
+                        </div>
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #${creditScore.rating.color.substring(1)};">
+                            <h4 style="color: #2c3e50; margin-bottom: 10px;">📊 Credit Score</h4>
+                            <p style="font-size: 24px; font-weight: bold; color: ${creditScore.rating.color};">${creditScore.total_score}</p>
+                            <p style="color: #7f8c8d; font-size: 14px;">${creditScore.rating.grade} - ${creditScore.rating.description}</p>
+                        </div>
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #f39c12;">
+                            <h4 style="color: #2c3e50; margin-bottom: 10px;">💳 EMI for Requested Amount</h4>
+                            <p style="font-size: 24px; font-weight: bold; color: #f39c12;">₹${eligibility.requested_emi.toLocaleString()}</p>
+                            <p style="color: #7f8c8d; font-size: 14px;">${eligibility.emi_to_income_ratio}% of income</p>
+                        </div>
+                    </div>
+
+                    <div style="background: #f8f9fa; padding: 25px; border-radius: 15px; margin: 20px 0;">
+                        <h3 style="color: #2c3e50; margin-bottom: 20px;">📈 Loan Options at Different Interest Rates</h3>
+                        <div style="overflow-x: auto;">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr style="background: #667eea; color: white;">
+                                        <th style="padding: 12px; text-align: left;">Interest Rate</th>
+                                        <th style="padding: 12px; text-align: left;">Max Loan Amount</th>
+                                        <th style="padding: 12px; text-align: left;">EMI</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${eligibility.loan_options.map(option => `
+                                        <tr style="border-bottom: 1px solid #ddd;">
+                                            <td style="padding: 10px;">${option.interest_rate}%</td>
+                                            <td style="padding: 10px;">₹${option.max_loan_amount.toLocaleString()}</td>
+                                            <td style="padding: 10px;">₹${option.emi.toLocaleString()}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div style="background: #f8f9fa; padding: 25px; border-radius: 15px; margin: 20px 0;">
+                        <h3 style="color: #2c3e50; margin-bottom: 20px;">🎯 Eligibility Factors Analysis</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                            <div style="text-align: center; padding: 15px;">
+                                <div style="font-size: 24px; margin-bottom: 5px;">💰</div>
+                                <strong>Income Adequacy</strong>
+                                <p style="color: #7f8c8d;">${eligibility.eligibility_factors.income_adequacy}</p>
+                            </div>
+                            <div style="text-align: center; padding: 15px;">
+                                <div style="font-size: 24px; margin-bottom: 5px;">📊</div>
+                                <strong>Debt Burden</strong>
+                                <p style="color: #7f8c8d;">${eligibility.eligibility_factors.debt_burden}</p>
+                            </div>
+                            <div style="text-align: center; padding: 15px;">
+                                <div style="font-size: 24px; margin-bottom: 5px;">⭐</div>
+                                <strong>Credit Profile</strong>
+                                <p style="color: #7f8c8d;">${eligibility.eligibility_factors.credit_profile}</p>
+                            </div>
+                            <div style="text-align: center; padding: 15px;">
+                                <div style="font-size: 24px; margin-bottom: 5px;">💼</div>
+                                <strong>Employment</strong>
+                                <p style="color: #7f8c8d;">${eligibility.eligibility_factors.employment_stability}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button onclick="window.location.href='/loan-application'" style="background: linear-gradient(135deg, #2ecc71, #27ae60); color: white; padding: 15px 30px; border: none; border-radius: 25px; font-size: 16px; font-weight: 600; cursor: pointer; margin: 10px;">
+                            🚀 Apply for Loan Now
+                        </button>
+                        <button onclick="window.location.href='/credit-score-page'" style="background: linear-gradient(135deg, #3498db, #2980b9); color: white; padding: 15px 30px; border: none; border-radius: 25px; font-size: 16px; font-weight: 600; cursor: pointer; margin: 10px;">
+                            📊 View Detailed Credit Report
+                        </button>
+                    </div>
+                `;
+            }
+
+            resultContainer.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

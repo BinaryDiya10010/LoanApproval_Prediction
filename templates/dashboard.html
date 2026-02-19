@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LoanAssist - Your Complete Loan Solution</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #f39c12;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #fff, #f39c12);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .services-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .service-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-align: center;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        .service-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .service-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .service-card p {
+            color: #7f8c8d;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .service-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .service-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .features {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            margin: 4rem 2rem;
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+        }
+
+        .features h2 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .feature-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            border-radius: 15px;
+            color: white;
+        }
+
+        .feature-item h4 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin: 2rem;
+            text-align: center;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2rem;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+            display: block;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+
+        .footer {
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .services-container {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                padding: 2rem 1rem;
+            }
+        }
+
+        .quick-actions {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+        }
+
+        .quick-btn {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 20px;
+            margin: 5px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .quick-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(46, 204, 113, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">🏦 LoanAssist</a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/eligibility">Check Eligibility</a></li>
+                <li><a href="/credit-score-page">Credit Score</a></li>
+                <li><a href="/loan-calculator-page">EMI Calculator</a></li>
+                <li><a href="/loan-application">Apply Now</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>🚀 Your Loan Journey Starts Here</h1>
+        <p>Advanced AI-powered loan solutions with instant eligibility checks, credit scoring, and personalized recommendations</p>
+    </section>
+
+    <div class="stats">
+        <div class="stat-item">
+            <span class="stat-number">98%</span>
+            <span class="stat-label">Approval Accuracy</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">2 Min</span>
+            <span class="stat-label">Quick Decision</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">₹50L</span>
+            <span class="stat-label">Max Loan Amount</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">7.5%</span>
+            <span class="stat-label">Starting Interest</span>
+        </div>
+    </div>
+
+    <div class="services-container">
+        <div class="service-card">
+            <div class="service-icon">🎯</div>
+            <h3>Loan Eligibility Check</h3>
+            <p>Get instant pre-qualification with detailed analysis of your financial profile. Know exactly how much you can borrow before applying.</p>
+            <a href="/eligibility" class="service-btn">Check Eligibility</a>
+        </div>
+
+        <div class="service-card">
+            <div class="service-icon">📊</div>
+            <h3>Credit Score Analysis</h3>
+            <p>Comprehensive credit score calculation with detailed breakdown of factors affecting your creditworthiness and improvement tips.</p>
+            <a href="/credit-score-page" class="service-btn">Check Credit Score</a>
+        </div>
+
+        <div class="service-card">
+            <div class="service-icon">🧮</div>
+            <h3>EMI Calculator</h3>
+            <p>Compare different loan scenarios with various interest rates and tenures. Plan your finances with accurate EMI calculations.</p>
+            <a href="/loan-calculator-page" class="service-btn">Calculate EMI</a>
+        </div>
+
+        <div class="service-card">
+            <div class="service-icon">📋</div>
+            <h3>Loan Application</h3>
+            <p>Apply for a loan with our AI-powered application system. Get instant approval decisions with personalized loan offers.</p>
+            <a href="/loan-application" class="service-btn">Apply Now</a>
+        </div>
+    </div>
+
+    <section class="features">
+        <h2>🌟 Why Choose LoanAssist?</h2>
+        <div class="features-grid">
+            <div class="feature-item">
+                <h4>🤖 AI-Powered Analysis</h4>
+                <p>Advanced machine learning algorithms for accurate loan decisions</p>
+            </div>
+            <div class="feature-item">
+                <h4>⚡ Instant Results</h4>
+                <p>Get loan decisions and credit scores in under 2 minutes</p>
+            </div>
+            <div class="feature-item">
+                <h4>🔒 Secure & Private</h4>
+                <p>Your data is protected with bank-grade security measures</p>
+            </div>
+            <div class="feature-item">
+                <h4>📱 Mobile Friendly</h4>
+                <p>Access all services seamlessly on any device</p>
+            </div>
+            <div class="feature-item">
+                <h4>💡 Smart Recommendations</h4>
+                <p>Personalized loan amounts and terms based on your profile</p>
+            </div>
+            <div class="feature-item">
+                <h4>📈 Credit Improvement</h4>
+                <p>Get actionable insights to improve your credit score</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="quick-actions">
+        <button class="quick-btn" onclick="window.location.href='/eligibility'">
+            🎯 Quick Check
+        </button>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2024 LoanAssist. Empowering your financial decisions with AI technology.</p>
+        <p>Made with ❤️ and 🤖 Advanced Machine Learning</p>
+    </footer>
+
+    <script>
+        // Add smooth scrolling and animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate stats on scroll
+            const observerOptions = {
+                threshold: 0.5,
+                rootMargin: '0px 0px -100px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animation = 'fadeInUp 0.6s ease forwards';
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.service-card, .stat-item').forEach(el => {
+                observer.observe(el);
+            });
+
+            // Add hover effects
+            document.querySelectorAll('.service-card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-10px) scale(1.02)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+        });
+
+        // Add CSS animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

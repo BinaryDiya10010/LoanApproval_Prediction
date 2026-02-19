@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Loan Approval System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            width: 100%;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-container {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-approved {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        .result-rejected {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .result-error {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .result-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .result-message {
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .result-details {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .result-details h4 {
+            margin-bottom: 10px;
+        }
+
+        .result-details p {
+            margin: 5px 0;
+        }
+
+        .try-again-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .try-again-btn:hover {
+            background: white;
+            color: #2c3e50;
+        }
+
+        .info-tooltip {
+            position: relative;
+            display: inline-block;
+            margin-left: 5px;
+            cursor: help;
+        }
+
+        .info-tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+
+        .info-tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <button onclick="goToDashboard()" style="background: rgba(255,255,255,0.2); color: #667eea; border: 2px solid #667eea; padding: 10px 20px; border-radius: 25px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;" onmouseover="this.style.background='#667eea'; this.style.color='white'" onmouseout="this.style.background='rgba(255,255,255,0.2)'; this.style.color='#667eea'">
+                🏠 Back to Dashboard
+            </button>
+        </div>
+        
+        <div class="header">
+            <h1>🏦 Loan Approval System</h1>
+            <p>AI-powered instant loan approval with intelligent recommendations</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <form id="loanForm">
+            <div class="form-group">
+                <label for="gender">Gender <span class="required">*</span></label>
+                <select name="gender" id="gender" required>
+                    <option value="">Select Gender</option>
+                    <option value="0">Female</option>
+                    <option value="1">Male</option>
+                </select>
+                <div class="error-message" id="gender-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="marital_status">Marital Status <span class="required">*</span></label>
+                <select name="marital_status" id="marital_status" required>
+                    <option value="">Select Marital Status</option>
+                    <option value="0">Married</option>
+                    <option value="1">Single</option>
+                </select>
+                <div class="error-message" id="marital_status-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="education">Education Level <span class="required">*</span></label>
+                <select name="education" id="education" required>
+                    <option value="">Select Education Level</option>
+                    <option value="0">Literate</option>
+                    <option value="1">Illiterate</option>
+                </select>
+                <div class="error-message" id="education-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="self_employed">Employment Type <span class="required">*</span></label>
+                <select name="self_employed" id="self_employed" required>
+                    <option value="">Select Employment Type</option>
+                    <option value="0">Self-Employed</option>
+                    <option value="1">Service</option>
+                </select>
+                <div class="error-message" id="self_employed-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="applicant_income">
+                    Applicant Income (in thousands) <span class="required">*</span>
+                    <div class="info-tooltip">ℹ️
+                        <span class="tooltiptext">Enter your monthly income in thousands. For example, enter 50 for ₹50,000</span>
+                    </div>
+                </label>
+                <input type="number" name="applicant_income" id="applicant_income" 
+                       placeholder="e.g., 50 (for ₹50,000)" step="0.1" min="0" required>
+                <div class="error-message" id="applicant_income-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="coapplicant_income">
+                    Co-applicant Income (in thousands)
+                    <div class="info-tooltip">ℹ️
+                        <span class="tooltiptext">Enter co-applicant's monthly income in thousands. Enter 0 if no co-applicant</span>
+                    </div>
+                </label>
+                <input type="number" name="coapplicant_income" id="coapplicant_income" 
+                       placeholder="e.g., 30 (for ₹30,000)" step="0.1" min="0" value="0">
+                <div class="error-message" id="coapplicant_income-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="loan_amount">
+                    Loan Amount (₹) <span class="required">*</span>
+                    <div class="info-tooltip">ℹ️
+                        <span class="tooltiptext">Enter the total loan amount you're requesting</span>
+                    </div>
+                </label>
+                <input type="number" name="loan_amount" id="loan_amount" 
+                       placeholder="e.g., 500000" min="1000" required>
+                <div class="error-message" id="loan_amount-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="loan_period">
+                    Loan Period (years) <span class="required">*</span>
+                    <div class="info-tooltip">ℹ️
+                        <span class="tooltiptext">Number of years to repay the loan</span>
+                    </div>
+                </label>
+                <input type="number" name="loan_period" id="loan_period" 
+                       placeholder="e.g., 10" min="1" max="30" required>
+                <div class="error-message" id="loan_period-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="credit_history">Credit History <span class="required">*</span></label>
+                <select name="credit_history" id="credit_history" required>
+                    <option value="">Select Credit History</option>
+                    <option value="0">Good</option>
+                    <option value="1">Bad</option>
+                </select>
+                <div class="error-message" id="credit_history-error"></div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                🚀 Check Loan Approval
+            </button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <span>Processing your application...</span>
+        </div>
+
+        <div class="result-container" id="resultContainer">
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-message" id="resultMessage"></div>
+            <div class="result-details" id="resultDetails"></div>
+            <button class="try-again-btn" onclick="resetForm()">Apply Again</button>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('loanForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        const resultContainer = document.getElementById('resultContainer');
+        const progressFill = document.getElementById('progressFill');
+
+        // Real-time form validation
+        const inputs = form.querySelectorAll('input, select');
+        inputs.forEach(input => {
+            input.addEventListener('input', () => {
+                validateField(input);
+                updateProgress();
+            });
+            input.addEventListener('change', () => {
+                validateField(input);
+                updateProgress();
+            });
+        });
+
+        function validateField(field) {
+            const errorElement = document.getElementById(field.name + '-error');
+            let isValid = true;
+            let errorMessage = '';
+
+            // Basic required field validation
+            if (field.hasAttribute('required') && !field.value) {
+                isValid = false;
+                errorMessage = 'This field is required';
+            }
+
+            // Specific field validations
+            switch (field.name) {
+                case 'applicant_income':
+                    if (field.value && (parseFloat(field.value) <= 0 || parseFloat(field.value) > 1000)) {
+                        isValid = false;
+                        errorMessage = 'Please enter income in thousands (e.g., 50 for ₹50,000/month)';
+                    }
+                    break;
+                case 'coapplicant_income':
+                    if (field.value && parseFloat(field.value) < 0) {
+                        isValid = false;
+                        errorMessage = 'Income cannot be negative (enter 0 if no co-applicant)';
+                    }
+                    break;
+                case 'loan_amount':
+                    if (field.value && parseFloat(field.value) < 1000) {
+                        isValid = false;
+                        errorMessage = 'Minimum loan amount is ₹1,000';
+                    }
+                    break;
+                case 'loan_period':
+                    if (field.value && (parseInt(field.value) < 1 || parseInt(field.value) > 30)) {
+                        isValid = false;
+                        errorMessage = 'Loan period must be between 1 and 30 years';
+                    }
+                    break;
+            }
+
+            if (isValid) {
+                field.style.borderColor = '#2ecc71';
+                errorElement.style.display = 'none';
+            } else {
+                field.style.borderColor = '#e74c3c';
+                errorElement.textContent = errorMessage;
+                errorElement.style.display = 'block';
+            }
+
+            return isValid;
+        }
+
+        function updateProgress() {
+            const totalFields = inputs.length;
+            let filledFields = 0;
+
+            inputs.forEach(input => {
+                if (input.value && validateField(input)) {
+                    filledFields++;
+                }
+            });
+
+            const progress = (filledFields / totalFields) * 100;
+            progressFill.style.width = progress + '%';
+        }
+
+        function validateForm() {
+            let isValid = true;
+            inputs.forEach(input => {
+                if (!validateField(input)) {
+                    isValid = false;
+                }
+            });
+            return isValid;
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!validateForm()) {
+                alert('Please fix the errors in the form before submitting.');
+                return;
+            }
+
+            // Show loading state
+            submitBtn.disabled = true;
+            loading.style.display = 'flex';
+            resultContainer.style.display = 'none';
+
+            // Prepare form data
+            const formData = new FormData(form);
+            const data = {};
+            formData.forEach((value, key) => {
+                data[key] = value;
+            });
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                displayResult(result);
+
+            } catch (error) {
+                displayResult({
+                    success: false,
+                    error: 'Network error. Please try again.'
+                });
+            } finally {
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        });
+
+        function displayResult(result) {
+            const title = document.getElementById('resultTitle');
+            const message = document.getElementById('resultMessage');
+            const details = document.getElementById('resultDetails');
+
+            // Clear previous classes
+            resultContainer.className = 'result-container';
+
+            if (!result.success) {
+                resultContainer.classList.add('result-error');
+                title.textContent = '❌ Error';
+                message.textContent = result.error || 'An error occurred while processing your application.';
+                details.innerHTML = '';
+            } else if (result.approved) {
+                resultContainer.classList.add('result-approved');
+                title.textContent = '🎉 Loan Approved!';
+                message.textContent = result.message;
+                details.innerHTML = `
+                    <h4>📊 Loan Details</h4>
+                    <p><strong>Recommended Amount:</strong> ₹${result.recommended_amount.toLocaleString()}</p>
+                    <p><strong>Requested Amount:</strong> ₹${result.requested_amount.toLocaleString()}</p>
+                    <p><strong>Total Income:</strong> ₹${result.total_income_actual.toLocaleString()}/month</p>
+                    <p><strong>Status:</strong> Pre-approved ✅</p>
+                `;
+            } else {
+                resultContainer.classList.add('result-rejected');
+                title.textContent = '❌ Loan Rejected';
+                message.textContent = result.message;
+                
+                let reasonsHtml = '';
+                if (result.reasons && result.reasons.length > 0) {
+                    reasonsHtml = `
+                        <h4>📋 Reasons for Rejection</h4>
+                        <ul style="text-align: left; margin-left: 20px;">
+                            ${result.reasons.map(reason => `<li>${reason}</li>`).join('')}
+                        </ul>
+                        <p style="margin-top: 10px;"><strong>💡 Tip:</strong> Improve these factors and reapply!</p>
+                    `;
+                }
+                
+                details.innerHTML = `
+                    <h4>📊 Application Summary</h4>
+                    <p><strong>Requested Amount:</strong> ₹${result.requested_amount.toLocaleString()}</p>
+                    <p><strong>Total Income:</strong> ₹${result.total_income_actual.toLocaleString()}/month</p>
+                    ${reasonsHtml}
+                `;
+            }
+
+            resultContainer.style.display = 'block';
+        }
+
+        function resetForm() {
+            form.reset();
+            resultContainer.style.display = 'none';
+            progressFill.style.width = '0%';
+            
+            // Reset field styles
+            inputs.forEach(input => {
+                input.style.borderColor = '#e0e0e0';
+                const errorElement = document.getElementById(input.name + '-error');
+                if (errorElement) {
+                    errorElement.style.display = 'none';
+                }
+            });
+        }
+
+        // Add navigation button
+        function goToDashboard() {
+            window.location.href = '/';
+        }
+
+        // Initialize progress on page load
+        updateProgress();
+    </script>
+</body>
+</html>

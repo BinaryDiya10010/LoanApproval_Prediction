@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Application Result</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .result-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-approved {
+            border-left: 5px solid #2ecc71;
+        }
+
+        .result-rejected {
+            border-left: 5px solid #e74c3c;
+        }
+
+        .result-error {
+            border-left: 5px solid #f39c12;
+        }
+
+        .result-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .result-message {
+            font-size: 18px;
+            margin-bottom: 25px;
+            color: #34495e;
+            line-height: 1.6;
+        }
+
+        .result-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 25px 0;
+            text-align: left;
+        }
+
+        .result-details h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 5px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .detail-value {
+            color: #27ae60;
+            font-weight: 500;
+        }
+
+        .reasons-list {
+            background: #fff5f5;
+            border: 1px solid #fed7d7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .reasons-list ul {
+            margin-left: 20px;
+            color: #c53030;
+        }
+
+        .reasons-list li {
+            margin: 5px 0;
+        }
+
+        .tip-box {
+            background: #e6f3ff;
+            border: 1px solid #bee5eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            color: #0c5460;
+        }
+
+        .action-buttons {
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 600px) {
+            .result-container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .result-title {
+                font-size: 24px;
+            }
+            
+            .btn {
+                display: block;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="result-container {% if result.success %}{% if result.approved %}result-approved{% else %}result-rejected{% endif %}{% else %}result-error{% endif %}">
+        
+        {% if not result.success %}
+            <div class="result-icon">⚠️</div>
+            <div class="result-title">Error Occurred</div>
+            <div class="result-message">{{ result.error }}</div>
+            
+        {% elif result.approved %}
+            <div class="result-icon">🎉</div>
+            <div class="result-title">Congratulations! Loan Approved</div>
+            <div class="result-message">{{ result.message }}</div>
+            
+            <div class="result-details">
+                <h4>📊 Loan Details</h4>
+                <div class="detail-row">
+                    <span class="detail-label">Recommended Amount:</span>
+                    <span class="detail-value">₹{{ "{:,}".format(result.recommended_amount) }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Requested Amount:</span>
+                    <span class="detail-value">₹{{ "{:,}".format(result.requested_amount) }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Total Monthly Income:</span>
+                    <span class="detail-value">₹{{ "{:,}".format(result.total_income_actual) }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Application Status:</span>
+                    <span class="detail-value">Pre-approved ✅</span>
+                </div>
+            </div>
+            
+            <div class="tip-box">
+                <strong>💡 Next Steps:</strong> Your application has been pre-approved! Please visit our nearest branch with required documents to complete the final verification process.
+            </div>
+            
+        {% else %}
+            <div class="result-icon">❌</div>
+            <div class="result-title">Loan Application Rejected</div>
+            <div class="result-message">{{ result.message }}</div>
+            
+            <div class="result-details">
+                <h4>📊 Application Summary</h4>
+                <div class="detail-row">
+                    <span class="detail-label">Requested Amount:</span>
+                    <span class="detail-value">₹{{ "{:,}".format(result.requested_amount) }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Total Monthly Income:</span>
+                    <span class="detail-value">₹{{ "{:,}".format(result.total_income_actual) }}</span>
+                </div>
+                
+                {% if result.reasons %}
+                <div class="reasons-list">
+                    <h4 style="color: #c53030; margin-bottom: 10px;">📋 Reasons for Rejection</h4>
+                    <ul>
+                        {% for reason in result.reasons %}
+                        <li>{{ reason }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="tip-box">
+                <strong>💡 Tip:</strong> Work on improving the factors mentioned above and consider reapplying after 3-6 months. You may also explore secured loan options or consider a co-signer.
+            </div>
+        {% endif %}
+        
+        <div class="action-buttons">
+            <a href="/" class="btn btn-primary">🏠 Apply Again</a>
+            {% if result.success and result.approved %}
+            <a href="#" class="btn btn-secondary">📞 Contact Us</a>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
