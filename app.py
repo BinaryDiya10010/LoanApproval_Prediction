@@ -1,3 +1,4 @@
+# Model Creation and Training Code (model.py)
 from flask import Flask, request, render_template, jsonify
 import pickle
 import pandas as pd
